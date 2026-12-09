@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HoaDon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class KhachHoaDonController extends Controller
 {
@@ -36,13 +36,11 @@ class KhachHoaDonController extends Controller
 
         abort_unless($hoaDon, 404);
 
-        $chiTiets = DB::table('CTHOADON')
-            ->where('MaHD', $hoaDon->MaHD)
+        $chiTiets = $hoaDon->chiTietHoaDons()
             ->orderBy('MaCTHD')
             ->get();
 
-        $thanhToan = DB::table('THANHTOAN')
-            ->where('MaHD', $hoaDon->MaHD)
+        $thanhToan = $hoaDon->thanhToans()
             ->where('TrangThai', 'THANH_CONG')
             ->first();
 
@@ -68,13 +66,11 @@ class KhachHoaDonController extends Controller
         'Chỉ được in hóa đơn sau khi thanh toán thành công.'
     );
 
-    $chiTiets = DB::table('CTHOADON')
-        ->where('MaHD', $maHD)
+    $chiTiets = $hoaDon->chiTietHoaDons()
         ->orderBy('MaCTHD')
         ->get();
 
-    $thanhToan = DB::table('THANHTOAN')
-        ->where('MaHD', $maHD)
+    $thanhToan = $hoaDon->thanhToans()
         ->where('TrangThai', 'THANH_CONG')
         ->first();
 
@@ -89,7 +85,7 @@ class KhachHoaDonController extends Controller
 
     private function queryFor(Request $request)
     {
-        return DB::table('HOADON as hd')
+        return HoaDon::query()->from('HOADON as hd')
             ->join('LICHHEN as lh', 'lh.MaLH', '=', 'hd.MaLH')
             ->join('XE as xe', 'xe.MaXe', '=', 'lh.MaXe')
             ->join('TAIKHOAN as tk', 'tk.MaTK', '=', 'lh.MaTK')

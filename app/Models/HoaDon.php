@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HoaDon extends Model
 {
@@ -66,5 +67,15 @@ class HoaDon extends Model
             'MaPSC',
             'MaPSC'
         );
+    }
+
+    public function chiTietHoaDons(): HasMany
+    {
+        return $this->hasMany(ChiTietHoaDon::class, 'MaHD', 'MaHD');
+    }
+
+    public function thanhToans(): HasMany
+    {
+        return $this->hasMany(ThanhToan::class, 'MaHD', 'MaHD');
     }
 }

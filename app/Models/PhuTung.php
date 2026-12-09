@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PhuTung extends Model
 {
@@ -27,5 +28,10 @@ class PhuTung extends Model
             'SoLuongTon' => 'integer',
             'HoatDong' => 'boolean',
         ];
+    }
+
+    public function chiTietLichHens(): HasMany
+    {
+        return $this->hasMany(ChiTietLichHen::class, 'MaPT', 'MaPT');
     }
 }

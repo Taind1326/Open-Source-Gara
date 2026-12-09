@@ -70,9 +70,7 @@ class PhuTungController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                $daDuocSuDung = DB::table('CHITIETLICHHEN')
-                    ->where('MaPT', $phuTung->MaPT)
-                    ->exists();
+                $daDuocSuDung = $phuTung->chiTietLichHens()->exists();
 
                 if ($daDuocSuDung) {
                     return false;

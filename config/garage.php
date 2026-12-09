@@ -15,12 +15,5 @@ return [
         'YouTube' => env('GARAGE_YOUTUBE_URL'),
     ],
 
-    'demo_passwords' => env('GARAGE_DEMO_PASSWORDS', false),
     'payment_demo' => env('PAYMENT_DEMO', false),
-
-    'demo_accounts' => [
-        'admin@garage.com',
-        'ktv@garage.com',
-        'user@garage.com',
-    ],
 ];

@@ -82,9 +82,7 @@ class LoaiDichVuController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $coDichVu = DB::table('DICHVU')
-                ->where('MaLoaiDV', $loai->MaLoaiDV)
-                ->exists();
+            $coDichVu = $loai->dichVus()->exists();
 
             if ($coDichVu) {
                 return false;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LichHen;
 use App\Models\PhanCong;
 use App\Models\PhieuKiemTra;
+use App\Models\PhieuSuaChua;
 use App\Models\PhuTung;
 use App\Models\TaiKhoan;
 use Illuminate\Http\Request;
@@ -182,7 +183,7 @@ if ($loiHangMuc !== null) {
             if ($rate === 5 && $snapshot['GiaTriDuocGiam'] === 0) {
                 $this->fail('su_dung_diem', 'Phiếu không có dịch vụ đủ điều kiện giảm bằng điểm.');
             }
-            if (DB::table('PHIEUSUACHUA')->where('MaLH', $maLH)->exists()) {
+            if (PhieuSuaChua::query()->where('MaLH', $maLH)->exists()) {
                 $this->fail('dong_y', 'Lịch đã có phiếu sửa chữa. Vui lòng tải lại trang.');
             }
             $phieu->update([
@@ -192,7 +193,7 @@ if ($loiHangMuc !== null) {
                 'NgayPhanHoi' => now('Asia/Ho_Chi_Minh'),
                 'NoiDungPhanHoi' => 'Đồng ý các hạng mục và chi phí theo phương án ưu đãi đã chọn.',
             ]);
-            DB::table('PHIEUSUACHUA')->insert([
+            PhieuSuaChua::query()->create([
                 'MaLH' => $lichHen->MaLH,
                 'MaPKT' => $phieu->MaPKT,
             ]);

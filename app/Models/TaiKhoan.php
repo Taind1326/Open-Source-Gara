@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\TaiKhoanFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class TaiKhoan extends Authenticatable
 {
+    /** @use HasFactory<TaiKhoanFactory> */
+    use HasFactory;
+
     protected $table = 'TAIKHOAN';
 
     protected $primaryKey = 'MaTK';

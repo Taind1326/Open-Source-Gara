@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HoaDon;
 use App\Models\LichHen;
+use App\Models\PhieuSuaChua;
 use App\Models\TaiKhoan;
+use App\Models\ThanhToan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -36,7 +39,7 @@ class KhachThanhToanController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $hoaDon = DB::table('HOADON')
+            $hoaDon = HoaDon::query()
                 ->where('MaHD', $reference->MaHD)
                 ->where('MaLH', $lichHen->MaLH)
                 ->lockForUpdate()
@@ -51,7 +54,7 @@ class KhachThanhToanController extends Controller
                 return;
             }
 
-            $pending = DB::table('THANHTOAN')
+            $pending = ThanhToan::query()
                 ->where('MaHD', $hoaDon->MaHD)
                 ->where('TrangThai', 'CHO_XU_LY')
                 ->orderByDesc('MaTT')
@@ -67,7 +70,7 @@ class KhachThanhToanController extends Controller
             }
 
             // Khách đổi phương thức: đóng yêu cầu trước.
-            DB::table('THANHTOAN')
+            ThanhToan::query()
                 ->where('MaHD', $hoaDon->MaHD)
                 ->where('TrangThai', 'CHO_XU_LY')
                 ->update([
@@ -75,7 +78,7 @@ class KhachThanhToanController extends Controller
                     'GhiChu' => 'Khách đã chọn phương án thanh toán khác.',
                 ]);
 
-            DB::table('THANHTOAN')->insert([
+            ThanhToan::query()->create([
                 'MaHD' => $hoaDon->MaHD,
                 'MaGiaoDich' => 'GARAGE-' . Str::uuid(),
                 'PhuongThuc' => $data['PhuongThuc'],
@@ -110,7 +113,7 @@ class KhachThanhToanController extends Controller
             return redirect()->route('hoadon.show', $maHD);
         }
 
-        $giaoDich = DB::table('THANHTOAN')
+        $giaoDich = ThanhToan::query()
             ->where('MaHD', $maHD)
             ->where('PhuongThuc', 'CHUYEN_KHOAN')
             ->where('TrangThai', 'CHO_XU_LY')
@@ -193,7 +196,7 @@ class KhachThanhToanController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $hoaDon = DB::table('HOADON')
+            $hoaDon = HoaDon::query()
                 ->where('MaHD', $maHD)
                 ->where('MaLH', $lichHen->MaLH)
                 ->lockForUpdate()
@@ -203,7 +206,7 @@ class KhachThanhToanController extends Controller
 
             $this->ensureUnpaid($lichHen, $hoaDon);
 
-            $phieu = DB::table('PHIEUSUACHUA')
+            $phieu = PhieuSuaChua::query()
                 ->where('MaPSC', $hoaDon->MaPSC)
                 ->where('MaLH', $lichHen->MaLH)
                 ->lockForUpdate()
@@ -218,7 +221,7 @@ class KhachThanhToanController extends Controller
             }
 
             if (
-                DB::table('THANHTOAN')
+                ThanhToan::query()
                     ->where('MaHD', $maHD)
                     ->where('TrangThai', 'THANH_CONG')
                     ->exists()
@@ -229,7 +232,7 @@ class KhachThanhToanController extends Controller
             $giaoDich = null;
 
             if ((int) $hoaDon->TongTien > 0) {
-                $giaoDich = DB::table('THANHTOAN')
+                $giaoDich = ThanhToan::query()
                     ->where('MaTT', $data['MaTT'])
                     ->where('MaHD', $maHD)
                     ->where('TrangThai', 'CHO_XU_LY')
@@ -285,7 +288,7 @@ class KhachThanhToanController extends Controller
             $now = now('Asia/Ho_Chi_Minh');
 
             if ($giaoDich) {
-                DB::table('THANHTOAN')
+                ThanhToan::query()
                     ->where('MaTT', $giaoDich->MaTT)
                     ->update([
                         'TrangThai' => 'THANH_CONG',
@@ -299,7 +302,7 @@ class KhachThanhToanController extends Controller
                     ]);
             }
 
-            DB::table('THANHTOAN')
+            ThanhToan::query()
                 ->where('MaHD', $maHD)
                 ->where('TrangThai', 'CHO_XU_LY')
                 ->update([
@@ -307,12 +310,10 @@ class KhachThanhToanController extends Controller
                     'GhiChu' => 'Đã đóng vì hóa đơn được thanh toán.',
                 ]);
 
-            DB::table('HOADON')
-                ->where('MaHD', $maHD)
-                ->update([
-                    'TrangThai' => 'DA_THANH_TOAN',
-                    'DaXuLyDiem' => true,
-                ]);
+            $hoaDon->update([
+                'TrangThai' => 'DA_THANH_TOAN',
+                'DaXuLyDiem' => true,
+            ]);
 
             $taiKhoan->DiemTichLuy = $diemMoi;
             $taiKhoan->save();
@@ -338,19 +339,16 @@ class KhachThanhToanController extends Controller
 
     private function ownedInvoice(Request $request, $maHD)
     {
-        $hoaDon = DB::table('HOADON as hd')
-            ->join('LICHHEN as lh', 'lh.MaLH', '=', 'hd.MaLH')
-            ->where('hd.MaHD', $maHD)
-            ->where('lh.MaTK', $request->user()->MaTK)
-            ->select('hd.*')
-            ->first();
+        $hoaDon = HoaDon::query()
+            ->whereHas('lichHen', fn ($query) => $query->where('MaTK', $request->user()->MaTK))
+            ->find($maHD);
 
         abort_unless($hoaDon, 404);
 
         return $hoaDon;
     }
 
-    private function ensureUnpaid(LichHen $lichHen, object $hoaDon): void
+    private function ensureUnpaid(LichHen $lichHen, HoaDon $hoaDon): void
     {
         if (
             $hoaDon->TrangThai !== 'CHUA_THANH_TOAN'

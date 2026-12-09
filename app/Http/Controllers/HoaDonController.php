@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HoaDon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class HoaDonController extends Controller
 {
@@ -39,18 +39,15 @@ class HoaDonController extends Controller
 
         abort_unless($hoaDon, 404);
 
-        $chiTiets = DB::table('CTHOADON')
-            ->where('MaHD', $maHD)
+        $chiTiets = $hoaDon->chiTietHoaDons()
             ->orderBy('MaCTHD')
             ->get();
 
-        $thanhToan = DB::table('THANHTOAN')
-            ->where('MaHD', $maHD)
+        $thanhToan = $hoaDon->thanhToans()
             ->where('TrangThai', 'THANH_CONG')
             ->first();
 
-        $yeuCauTienMat = DB::table('THANHTOAN')
-            ->where('MaHD', $maHD)
+        $yeuCauTienMat = $hoaDon->thanhToans()
             ->where('PhuongThuc', 'TIEN_MAT')
             ->where('TrangThai', 'CHO_XU_LY')
             ->orderByDesc('MaTT')
@@ -66,7 +63,7 @@ class HoaDonController extends Controller
 
     private function invoiceQuery()
     {
-        return DB::table('HOADON as hd')
+        return HoaDon::query()->from('HOADON as hd')
             ->join('LICHHEN as lh', 'lh.MaLH', '=', 'hd.MaLH')
             ->join('XE as xe', 'xe.MaXe', '=', 'lh.MaXe')
             ->join('TAIKHOAN as tk', 'tk.MaTK', '=', 'lh.MaTK')

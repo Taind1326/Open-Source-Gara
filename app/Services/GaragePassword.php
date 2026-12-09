@@ -3,36 +3,22 @@
 namespace App\Services;
 
 use App\Models\TaiKhoan;
+use Illuminate\Support\Facades\Hash;
 
 class GaragePassword
 {
     public function check(
         TaiKhoan $taiKhoan,
-        string $matKhau
+        #[\SensitiveParameter] string $matKhau
     ): bool {
         $matKhauDaLuu = (string) $taiKhoan->getAuthPassword();
+        $driver = match (Hash::info($matKhauDaLuu)['algoName']) {
+            'bcrypt' => 'bcrypt',
+            'argon2i' => 'argon',
+            'argon2id' => 'argon2id',
+            default => null,
+        };
 
-        $thongTin = password_get_info($matKhauDaLuu);
-
-        // Tài khoản đăng ký mới có mật khẩu đã hash.
-        if ($thongTin['algoName'] !== 'unknown') {
-            return password_verify(
-                $matKhau,
-                $matKhauDaLuu
-            );
-        }
-
-        // Hỗ trợ mật khẩu thường cho đúng ba tài khoản mẫu.
-        $choPhepDemo = app()->environment(['local', 'testing'])
-            && config('garage.demo_passwords')
-            && in_array(
-                $taiKhoan->Email,
-                config('garage.demo_accounts', []),
-                true
-            );
-
-        return $choPhepDemo
-            && $matKhauDaLuu !== ''
-            && hash_equals($matKhauDaLuu, $matKhau);
+        return $driver !== null && Hash::driver($driver)->check($matKhau, $matKhauDaLuu);
     }
 }

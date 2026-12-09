@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HoaDon;
 use App\Models\LichHen;
 use App\Models\PhanCong;
 use App\Models\PhieuKiemTra;
@@ -285,7 +286,7 @@ class KtvSuaChuaController extends Controller
         }
 
         if (
-            DB::table('HOADON')
+            HoaDon::query()
                 ->where('MaLH', $lichHen->MaLH)
                 ->exists()
         ) {
@@ -426,8 +427,7 @@ class KtvSuaChuaController extends Controller
             );
         }
 
-        $soChiTietHopLe = DB::table('CHITIETLICHHEN')
-            ->where('MaLH', $lichHen->MaLH)
+        $soChiTietHopLe = $lichHen->chiTietLichHens()
             ->whereIn('MaCTLH', array_keys($maChiTietDaCo))
             ->count();
 
@@ -454,7 +454,7 @@ class KtvSuaChuaController extends Controller
             'BaoHanhDen' => $hoanThanhLuc->copy()->addDays(14),
         ]);
 
-        $maHD = DB::table('HOADON')->insertGetId([
+        $hoaDon = HoaDon::query()->create([
             'MaLH' => $lichHen->MaLH,
             'MaPSC' => $phieuSuaChua->MaPSC,
             'NgayLap' => $hoanThanhLuc,
@@ -468,16 +468,16 @@ class KtvSuaChuaController extends Controller
             'TienGiam' => $tongGiam,
             'TongTien' => $tongTruocGiam - $tongGiam,
             'TrangThai' => 'CHUA_THANH_TOAN',
-        ], 'MaHD');
+        ]);
 
         foreach ($chiTiets as &$chiTiet) {
-            $chiTiet['MaHD'] = $maHD;
+            $chiTiet['MaHD'] = $hoaDon->MaHD;
         }
 
         unset($chiTiet);
 
         // ThanhTien là cột MySQL tự tính, không insert vào cột đó.
-        DB::table('CTHOADON')->insert($chiTiets);
+        $hoaDon->chiTietHoaDons()->insert($chiTiets);
 
         $lichHen->update([
             'TrangThai' => LichHen::CHO_THANH_TOAN,

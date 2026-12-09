@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContactMessage;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -72,7 +73,7 @@ class AdminDashboardController extends Controller
             ]);
 
         // Đây là tổng tin nhắn, không phải số tin chưa đọc.
-        $soTinNhan = DB::table('contact_messages')->count();
+        $soTinNhan = ContactMessage::count();
 
         // Doanh thu theo ngày nhận tiền, cùng quy tắc trang thống kê.
         $paidQuery = DB::table('HOADON as hd')

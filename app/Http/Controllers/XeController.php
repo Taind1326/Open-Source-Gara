@@ -117,9 +117,7 @@ class XeController extends Controller
                 ->firstOrFail();
 
             // Giữ lịch sử của mọi lịch hẹn, kể cả đã hủy hoặc hoàn tất.
-            $daCoLichHen = DB::table('LICHHEN')
-                ->where('MaXe', $xe->MaXe)
-                ->exists();
+            $daCoLichHen = $xe->lichHens()->exists();
 
             if ($daCoLichHen) {
                 return false;
@@ -155,8 +153,7 @@ class XeController extends Controller
 
     private function hasOpenAppointment(Xe $xe): bool
     {
-        return DB::table('LICHHEN')
-            ->where('MaXe', $xe->MaXe)
+        return $xe->lichHens()
             ->whereNotIn('TrangThai', [
                 'HOAN_TAT',
                 'DA_HUY',

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DichVu extends Model
 {
@@ -38,5 +39,10 @@ class DichVu extends Model
             'MaLoaiDV',
             'MaLoaiDV'
         );
+    }
+
+    public function chiTietLichHens(): HasMany
+    {
+        return $this->hasMany(ChiTietLichHen::class, 'MaDV', 'MaDV');
     }
 }

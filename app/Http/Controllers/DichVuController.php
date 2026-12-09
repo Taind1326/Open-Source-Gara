@@ -141,9 +141,7 @@ class DichVuController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                $daDuocSuDung = DB::table('CHITIETLICHHEN')
-                    ->where('MaDV', $service->MaDV)
-                    ->exists();
+                $daDuocSuDung = $service->chiTietLichHens()->exists();
 
                 if ($daDuocSuDung) {
                     return false;
