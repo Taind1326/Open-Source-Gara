@@ -1,5 +1,8 @@
+
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminKtvController;
 use App\Http\Controllers\AdminLichHenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
@@ -20,8 +23,6 @@ use App\Http\Controllers\ThongKeController;
 use App\Http\Controllers\XacNhanSuaChuaController;
 use App\Http\Controllers\XeController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminKtvController;
-use App\Http\Controllers\AdminDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -73,6 +74,7 @@ Route::post(
 */
 
 Route::middleware('guest')->group(function () {
+
     Route::get(
         '/dang-nhap',
         [AuthController::class, 'showLogin']
@@ -155,6 +157,7 @@ Route::middleware([
     'auth',
     'role:ADMIN,TECHNICIAN,USER',
 ])->group(function () {
+
     Route::get(
         '/tai-khoan',
         [TaiKhoanController::class, 'edit']
@@ -180,18 +183,21 @@ Route::middleware([
 */
 
 Route::middleware(['auth', 'role:ADMIN'])->group(function () {
-    Route::get('/admin', [AdminDashboardController::class, 'index'])
-    ->name('admin.dashboard');
+
+    Route::get(
+        '/admin',
+        [AdminDashboardController::class, 'index']
+    )->name('admin.dashboard');
 
     Route::resource(
-    'loaidichvu',
-    LoaiDichVuController::class
-)->except(['show']);
+        'loaidichvu',
+        LoaiDichVuController::class
+    )->except(['show']);
 
-Route::resource(
-    'dichvu',
-    DichVuController::class
-)->except(['show']);
+    Route::resource(
+        'dichvu',
+        DichVuController::class
+    )->except(['show']);
 
     Route::resource(
         'phutung',
@@ -214,6 +220,7 @@ Route::resource(
         ->whereNumber('maHD')
         ->name('hoadon.admin.show');
 
+    // Admin xác nhận thanh toán tiền mặt.
     Route::post(
         '/admin/hoadon/{maHD}/xac-nhan-thanh-toan',
         [KhachThanhToanController::class, 'confirmCash']
@@ -238,6 +245,7 @@ Route::resource(
     Route::prefix('admin/lich-hen')
         ->name('admin.lichhen.')
         ->group(function () {
+
             Route::get(
                 '/',
                 [AdminLichHenController::class, 'index']
@@ -266,6 +274,7 @@ Route::resource(
 */
 
 Route::middleware(['auth', 'role:USER'])->group(function () {
+
     /*
     | Xe của khách hàng.
     */
@@ -300,11 +309,11 @@ Route::middleware(['auth', 'role:USER'])->group(function () {
         ->name('public.xe.update');
 
     Route::delete(
-    '/xe-cua-toi/{maXe}',
-    [XeController::class, 'destroy']
-)
-    ->whereNumber('maXe')
-    ->name('public.xe.destroy');
+        '/xe-cua-toi/{maXe}',
+        [XeController::class, 'destroy']
+    )
+        ->whereNumber('maXe')
+        ->name('public.xe.destroy');
 
     /*
     | Đặt lịch và xem lịch hẹn.
@@ -390,7 +399,7 @@ Route::middleware(['auth', 'role:USER'])->group(function () {
         ->name('hoadon.print');
 
     /*
-    | Tiền mặt và chuyển khoản mô phỏng.
+    | Thanh toán tiền mặt và chuyển khoản SePay Live.
     */
 
     Route::post(
@@ -407,6 +416,20 @@ Route::middleware(['auth', 'role:USER'])->group(function () {
         ->whereNumber('maHD')
         ->name('hoadon.payment.qr');
 
+    // Khách chỉ được xem trạng thái, không được tự xác nhận thanh toán.
+    Route::get(
+        '/hoadon/{maHD}/trang-thai-thanh-toan',
+        [KhachThanhToanController::class, 'status']
+    )
+        ->whereNumber('maHD')
+        ->middleware('throttle:30,1')
+        ->name('hoadon.payment.status');
+
+    /*
+    | Tạm giữ route này để tương thích với qr.blade.php cũ.
+    | Sẽ xóa sau khi thay giao diện QR thật.
+    */
+
     Route::post(
         '/hoadon/{maHD}/mo-phong-thanh-cong',
         [KhachThanhToanController::class, 'demo']
@@ -422,6 +445,7 @@ Route::middleware(['auth', 'role:USER'])->group(function () {
 */
 
 Route::middleware(['auth', 'role:TECHNICIAN'])->group(function () {
+
     /*
     | Công việc được phân công và nhận xe.
     */
@@ -429,6 +453,7 @@ Route::middleware(['auth', 'role:TECHNICIAN'])->group(function () {
     Route::prefix('ktv/lich-hen')
         ->name('ktv.lichhen.')
         ->group(function () {
+
             Route::get(
                 '/',
                 [KtvLichHenController::class, 'index']
@@ -500,24 +525,43 @@ Route::middleware(['auth', 'role:TECHNICIAN'])->group(function () {
         ->name('ktv.suachua.finish');
 });
 
+/*
+|--------------------------------------------------------------------------
+| QUẢN LÝ KỸ THUẬT VIÊN
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware(['auth', 'role:ADMIN'])
     ->prefix('admin/ky-thuat-vien')
     ->name('admin.ktv.')
     ->group(function () {
-        Route::get('/', [AdminKtvController::class, 'index'])
-            ->name('index');
 
-        Route::get('/them', [AdminKtvController::class, 'create'])
-            ->name('create');
+        Route::get(
+            '/',
+            [AdminKtvController::class, 'index']
+        )->name('index');
 
-        Route::post('/', [AdminKtvController::class, 'store'])
-            ->name('store');
+        Route::get(
+            '/them',
+            [AdminKtvController::class, 'create']
+        )->name('create');
 
-        Route::get('/{maTK}/sua', [AdminKtvController::class, 'edit'])
+        Route::post(
+            '/',
+            [AdminKtvController::class, 'store']
+        )->name('store');
+
+        Route::get(
+            '/{maTK}/sua',
+            [AdminKtvController::class, 'edit']
+        )
             ->whereNumber('maTK')
             ->name('edit');
 
-        Route::patch('/{maTK}', [AdminKtvController::class, 'update'])
+        Route::patch(
+            '/{maTK}',
+            [AdminKtvController::class, 'update']
+        )
             ->whereNumber('maTK')
             ->name('update');
 
