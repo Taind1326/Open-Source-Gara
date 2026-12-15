@@ -23,6 +23,11 @@ class ThanhToan extends Model
         'NgayThanhToan',
         'MaNguoiXacNhan',
         'GhiChu',
+
+        // Thông tin đối soát SePay
+        'SePayTransactionId',
+        'SePayReferenceNumber',
+        'SePayTransactionDate',
     ];
 
     protected function casts(): array
@@ -33,11 +38,16 @@ class ThanhToan extends Model
             'SoTien' => 'decimal:0',
             'NgayTao' => 'datetime',
             'NgayThanhToan' => 'datetime',
+            'SePayTransactionDate' => 'datetime',
         ];
     }
 
     public function hoaDon(): BelongsTo
     {
-        return $this->belongsTo(HoaDon::class, 'MaHD', 'MaHD');
+        return $this->belongsTo(
+            HoaDon::class,
+            'MaHD',
+            'MaHD'
+        );
     }
 }

@@ -6,8 +6,10 @@
     @php
         $daThanhToan = $hoaDon->TrangThai === 'DA_THANH_TOAN';
 
-        $choPhepDemo = app()->environment('local')
-            && config('garage.payment_demo');
+        $choPhepChuyenKhoan = !empty(config('sepay.api_token'))
+            && !empty(config('sepay.bank_account_id'))
+            && !empty(config('sepay.bank_account'))
+            && !empty(config('sepay.bank_bin'));
 
         $tenUuDai = match ($hoaDon->LoaiUuDai) {
             'DOI_DIEM' => 'Đổi 50 điểm — giảm 5% dịch vụ',
@@ -46,10 +48,7 @@
                         target="_blank"
                         rel="noopener"
                     >
-                        <i
-                            class="bi bi-printer me-2"
-                            aria-hidden="true"
-                        ></i>
+                        <i class="bi bi-printer me-2" aria-hidden="true"></i>
                         In hóa đơn
                     </a>
                 @endif
@@ -127,15 +126,9 @@
                                     <tr>
                                         <th scope="col">Hạng mục</th>
                                         <th scope="col">Số lượng</th>
-                                        <th scope="col" class="text-end">
-                                            Đơn giá
-                                        </th>
-                                        <th scope="col" class="text-end">
-                                            Giảm
-                                        </th>
-                                        <th scope="col" class="text-end">
-                                            Thành tiền
-                                        </th>
+                                        <th scope="col" class="text-end">Đơn giá</th>
+                                        <th scope="col" class="text-end">Giảm</th>
+                                        <th scope="col" class="text-end">Thành tiền</th>
                                     </tr>
                                 </thead>
 
@@ -228,9 +221,7 @@
                         </h2>
 
                         <div class="d-flex justify-content-between gap-3 mb-3">
-                            <span class="text-muted">
-                                Trước giảm
-                            </span>
+                            <span class="text-muted">Trước giảm</span>
 
                             <strong class="text-nowrap">
                                 {{ number_format($hoaDon->TongTruocGiam, 0, ',', '.') }} ₫
@@ -238,9 +229,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between gap-3 mb-3">
-                            <span class="text-muted">
-                                Giảm giá
-                            </span>
+                            <span class="text-muted">Giảm giá</span>
 
                             <strong class="text-success text-nowrap">
                                 {{ number_format($hoaDon->TienGiam, 0, ',', '.') }} ₫
@@ -252,9 +241,7 @@
                         </p>
 
                         <div class="d-flex flex-wrap justify-content-between gap-2 border-top pt-3 mb-4">
-                            <span class="fw-semibold">
-                                Tổng thanh toán
-                            </span>
+                            <span class="fw-semibold">Tổng thanh toán</span>
 
                             <strong class="fs-4 text-primary">
                                 {{ number_format($hoaDon->TongTien, 0, ',', '.') }} ₫
@@ -263,10 +250,7 @@
 
                         @if($daThanhToan)
                             <p class="text-success fw-semibold mb-3">
-                                <i
-                                    class="bi bi-check-circle me-2"
-                                    aria-hidden="true"
-                                ></i>
+                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
                                 Đã thanh toán
                             </p>
 
@@ -299,10 +283,7 @@
                             @endif
                         @else
                             @error('thanh_toan')
-                                <p
-                                    class="text-danger small mb-3"
-                                    role="alert"
-                                >
+                                <p class="text-danger small mb-3" role="alert">
                                     {{ $message }}
                                 </p>
                             @enderror
@@ -313,17 +294,12 @@
                                 data-bs-toggle="modal"
                                 data-bs-target="#paymentModal"
                             >
-                                <i
-                                    class="bi bi-credit-card me-2"
-                                    aria-hidden="true"
-                                ></i>
+                                <i class="bi bi-credit-card me-2" aria-hidden="true"></i>
                                 Thanh toán
                             </button>
 
                             <p class="text-muted small mt-3 mb-0">
-                                {{ $choPhepDemo
-                                    ? 'Chọn thanh toán tiền mặt tại gara hoặc chuyển khoản.'
-                                    : 'Thanh toán tiền mặt tại gara.' }}
+                                Chọn thanh toán tiền mặt tại gara hoặc chuyển khoản ngân hàng qua SePay.
                             </p>
                         @endif
                     </div>
@@ -343,10 +319,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h2
-                            class="modal-title fs-5"
-                            id="paymentModalTitle"
-                        >
+                        <h2 class="modal-title fs-5" id="paymentModalTitle">
                             Chọn phương thức thanh toán
                         </h2>
 
@@ -361,7 +334,6 @@
                     <form
                         method="POST"
                         action="{{ route('hoadon.payment.choose', $hoaDon->MaHD) }}"
-                        novalidate
                     >
                         @csrf
 
@@ -387,9 +359,7 @@
                                     class="form-select @error('PhuongThuc') is-invalid @enderror"
                                     required
                                 >
-                                    <option value="">
-                                        Vui lòng chọn
-                                    </option>
+                                    <option value="">Vui lòng chọn</option>
 
                                     <option
                                         value="TIEN_MAT"
@@ -398,12 +368,12 @@
                                         Tiền mặt tại gara
                                     </option>
 
-                                    @if($choPhepDemo)
+                                    @if($choPhepChuyenKhoan)
                                         <option
                                             value="CHUYEN_KHOAN"
                                             @selected(old('PhuongThuc') === 'CHUYEN_KHOAN')
                                         >
-                                            Chuyển khoản — demo
+                                            Chuyển khoản ngân hàng (SePay Live)
                                         </option>
                                     @endif
                                 </select>
@@ -415,14 +385,17 @@
                                 @enderror
                             </div>
 
-                            <p class="small text-muted mb-0">
-                                Tiền mặt được gara xác nhận sau khi thu.
-
-                                @if($choPhepDemo)
-                                    Chuyển khoản mở màn hình QR mô phỏng,
-                                    không chuyển tiền thật.
-                                @endif
-                            </p>
+                            @if($choPhepChuyenKhoan)
+                                <p class="small text-muted mb-0">
+                                    Chuyển khoản sẽ hiển thị mã QR và được hệ thống
+                                    đối soát giao dịch qua SePay.
+                                </p>
+                            @else
+                                <div class="alert alert-warning small mb-0">
+                                    Chức năng chuyển khoản chưa sẵn sàng.
+                                    Vui lòng kiểm tra cấu hình SePay trong file .env.
+                                </div>
+                            @endif
                         </div>
 
                         <div class="modal-footer">
@@ -434,10 +407,7 @@
                                 Đóng
                             </button>
 
-                            <button
-                                type="submit"
-                                class="btn btn-primary"
-                            >
+                            <button type="submit" class="btn btn-primary">
                                 Tiếp tục thanh toán
                             </button>
                         </div>
