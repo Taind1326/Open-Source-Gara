@@ -3,19 +3,13 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
-<<<<<<< HEAD
-use Illuminate\Support\Facades\Http;
-=======
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
 use RuntimeException;
 
 class SePayService
 {
-<<<<<<< HEAD
-=======
     public function readyForPayments(): bool
     {
         foreach (['api_token', 'bank_account_id', 'bank_account', 'bank_bin', 'bank_holder'] as $field) {
@@ -32,7 +26,6 @@ class SePayService
         return preg_match('/^GARA[A-Z0-9]{12}$/D', $code) === 1;
     }
 
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
     /**
      * URL API lấy danh sách giao dịch.
      */
@@ -165,16 +158,6 @@ class SePayService
 
         $transaction = $payload['data'][0] ?? null;
 
-<<<<<<< HEAD
-        if (
-            !is_array($transaction)
-            || empty($transaction['id'])
-        ) {
-            return null;
-        }
-
-        return (string) $transaction['id'];
-=======
         if ($payload['data'] === []) {
             return null;
         }
@@ -186,7 +169,6 @@ class SePayService
         }
 
         return $id;
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
     }
 
     /**
@@ -197,23 +179,11 @@ class SePayService
      * - Sắp xếp cũ đến mới.
      * - Đọc hết tất cả các trang.
      */
-<<<<<<< HEAD
-    public function transactionsAfter(string $sinceId): array
-    {
-        $sinceId = trim($sinceId);
-
-        if ($sinceId === '') {
-            throw new RuntimeException(
-                'Chưa khởi tạo UUID giao dịch đồng bộ.'
-            );
-        }
-=======
     public function transactionsAfter(?string $sinceId, string $initializedAt): array
     {
         $range = $sinceId === null
             ? ['transaction_date_from' => $initializedAt]
             : ['since_id' => $sinceId];
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
 
         $transactions = [];
 
@@ -231,11 +201,7 @@ class SePayService
             }
 
             $payload = $this->request([
-<<<<<<< HEAD
-                'since_id' => $sinceId,
-=======
                 ...$range,
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                 'transaction_date_sort' => 'asc',
                 'transfer_type' => 'in',
                 'page' => $page,
@@ -245,22 +211,11 @@ class SePayService
             $items = $payload['data'];
 
             foreach ($items as $item) {
-<<<<<<< HEAD
-                if (
-                    !is_array($item)
-                    || empty($item['id'])
-                ) {
-                    continue;
-                }
-
-                $transactionId = (string) $item['id'];
-=======
                 $transactionId = $item['id'] ?? null;
 
                 if (! is_string($transactionId) || ! Str::isUuid($transactionId)) {
                     throw new RuntimeException('SePay không trả về UUID giao dịch hợp lệ.');
                 }
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
 
                 // Tránh đưa một giao dịch vào danh sách hai lần.
                 if (isset($seenIds[$transactionId])) {
@@ -276,11 +231,7 @@ class SePayService
 
             if (
                 !is_array($pagination)
-<<<<<<< HEAD
-                || !array_key_exists('has_more', $pagination)
-=======
                 || !is_bool($pagination['has_more'] ?? null)
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             ) {
                 throw new RuntimeException(
                     'SePay không trả về thông tin phân trang hợp lệ.'

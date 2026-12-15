@@ -16,11 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 class KhachThanhToanController extends Controller
 {
-<<<<<<< HEAD
-=======
     public function __construct(private readonly SePayService $sepay) {}
 
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
     /**
      * Khách chọn phương thức thanh toán.
      */
@@ -38,13 +35,10 @@ class KhachThanhToanController extends Controller
             'PhuongThuc.in' => 'Phương thức thanh toán không hợp lệ.',
         ]);
 
-<<<<<<< HEAD
-=======
         if ($data['PhuongThuc'] === 'CHUYEN_KHOAN' && ! $this->sepay->readyForPayments()) {
             $this->fail('Chuyển khoản chưa sẵn sàng. Vui lòng chọn thanh toán tiền mặt.');
         }
 
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
         DB::transaction(function () use ($reference, $data) {
 
             $lichHen = LichHen::query()
@@ -74,13 +68,9 @@ class KhachThanhToanController extends Controller
                 ->lockForUpdate()
                 ->get();
 
-<<<<<<< HEAD
-            // Giữ nguyên yêu cầu thanh toán nếu không thay đổi.
-=======
             // Chuyển khoản SePay chỉ dùng mã đã cấp theo định dạng hiện tại.
             $currentPayment = $pending->first();
 
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             if (
                 $pending->count() === 1
                 && $currentPayment->PhuongThuc === $data['PhuongThuc']
@@ -165,9 +155,6 @@ class KhachThanhToanController extends Controller
                 ->with('error', 'Vui lòng chọn chuyển khoản trước.');
         }
 
-<<<<<<< HEAD
-        // Kiểm tra cấu hình tài khoản nhận tiền.
-=======
         if (! $this->sepay->readyForPayments()) {
             return redirect()
                 ->route('hoadon.show', $maHD)
@@ -182,40 +169,10 @@ class KhachThanhToanController extends Controller
                 ->with('error', 'Mã chuyển khoản cũ không còn sử dụng. Vui lòng chọn lại chuyển khoản.');
         }
 
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
         $bankBin = config('sepay.bank_bin');
         $bankAccount = config('sepay.bank_account');
         $bankHolder = config('sepay.bank_holder');
 
-<<<<<<< HEAD
-        if (!$bankBin || !$bankAccount || !$bankHolder) {
-            return redirect()
-                ->route('hoadon.show', $maHD)
-                ->with('error', 'Chưa cấu hình đầy đủ tài khoản nhận tiền.');
-        }
-
-        // Các giao dịch cũ dùng mã DEMO sẽ được cấp mã mới.
-        $maNoiDung = (string) $giaoDich->MaGiaoDich;
-
-        if (!preg_match('/^GARA[A-Z0-9]{12}$/', $maNoiDung)) {
-
-            do {
-                $maNoiDung = 'GARA' . Str::upper(Str::random(12));
-            } while (
-                ThanhToan::query()
-                    ->where('MaGiaoDich', $maNoiDung)
-                    ->where('MaTT', '<>', $giaoDich->MaTT)
-                    ->exists()
-            );
-
-            $giaoDich->update([
-                'MaGiaoDich' => $maNoiDung,
-                'GhiChu' => 'Chờ thanh toán chuyển khoản qua SePay Live.',
-            ]);
-        }
-
-=======
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
         // Tạo VietQR động theo số tiền và nội dung của giao dịch.
         $qrBaseUrl = sprintf(
             'https://img.vietqr.io/image/%s-%s-compact2.png',

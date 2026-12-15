@@ -47,41 +47,19 @@ Artisan::command('sepay:sync {--initialize}', function () {
          */
         if ($this->option('initialize')) {
 
-<<<<<<< HEAD
-            if (!empty($state->LastTransactionId)) {
-=======
             if ($state->UpdatedAt !== null) {
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                 $this->warn('SePay đã được khởi tạo trước đó.');
                 return 0;
             }
 
-<<<<<<< HEAD
-            $latestId = $sepay->latestTransactionId();
-
-            if (!$latestId) {
-                $this->error(
-                    'Chưa có giao dịch ngân hàng để khởi tạo. '
-                    . 'Hãy thử lại sau.'
-                );
-
-                return 1;
-            }
-
-=======
             $initializedAt = now('Asia/Ho_Chi_Minh');
             $latestId = $sepay->latestTransactionId();
 
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             DB::table('SEPAY_SYNC_STATE')
                 ->where('Id', 1)
                 ->update([
                     'LastTransactionId' => $latestId,
-<<<<<<< HEAD
-                    'UpdatedAt' => now('Asia/Ho_Chi_Minh'),
-=======
                     'UpdatedAt' => $initializedAt,
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                 ]);
 
             $this->info('Khởi tạo đồng bộ SePay thành công.');
@@ -93,11 +71,7 @@ Artisan::command('sepay:sync {--initialize}', function () {
         /*
          * Không cho đồng bộ nếu chưa khởi tạo.
          */
-<<<<<<< HEAD
-        if (empty($state->LastTransactionId)) {
-=======
         if ($state->UpdatedAt === null) {
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             $this->error(
                 'Chưa khởi tạo đồng bộ. '
                 . 'Hãy chạy php artisan sepay:sync --initialize'
@@ -110,12 +84,8 @@ Artisan::command('sepay:sync {--initialize}', function () {
          * Lấy giao dịch mới từ SePay.
          */
         $transactions = $sepay->transactionsAfter(
-<<<<<<< HEAD
-            (string) $state->LastTransactionId
-=======
             $state->LastTransactionId,
             (string) $state->UpdatedAt
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
         );
 
         if (empty($transactions)) {
@@ -193,13 +163,6 @@ Artisan::command('sepay:sync {--initialize}', function () {
 
 /*
 |--------------------------------------------------------------------------
-<<<<<<< HEAD
-| Lập lịch đồng bộ mỗi phút
-|--------------------------------------------------------------------------
-*/
-
-Schedule::command('sepay:sync')->everyTwoSeconds()->withoutOverlapping(5);
-=======
 | Lập lịch đồng bộ SePay
 |--------------------------------------------------------------------------
 */
@@ -208,4 +171,3 @@ Schedule::command('sepay:sync')
     ->everyTenSeconds()
     ->when(fn (): bool => app(SePayService::class)->readyForPayments())
     ->withoutOverlapping(5);
->>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
