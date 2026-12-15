@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+<<<<<<< HEAD
         $soTien = (int) ($giaoDich?->SoTien ?? $hoaDon->TongTien);
 
         $thoiDiemTao = $giaoDich?->NgayTao
@@ -15,6 +16,9 @@
         $hetHanTimestamp = $thoiDiemHetHan->timestamp * 1000;
 
         $daHetHan = now()->greaterThanOrEqualTo($thoiDiemHetHan);
+=======
+        $soTien = (int) $giaoDich->SoTien;
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
     @endphp
 
     <section class="section-space">
@@ -77,7 +81,11 @@
                                         Ngân hàng
                                     </span>
                                     <div class="fw-semibold">
+<<<<<<< HEAD
                                         {{ config('sepay.bank_code') }} (Sacombank)
+=======
+                                        {{ config('sepay.bank_code') }}
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                                     </div>
                                 </div>
 
@@ -152,6 +160,7 @@
 
                         <hr class="my-4">
 
+<<<<<<< HEAD
                         <div class="text-center mb-4">
                             <p class="text-muted mb-2">
                                 Thời gian chờ thanh toán
@@ -198,6 +207,11 @@
                                 <strong>Đang chờ thanh toán.</strong>
                                 Hệ thống tự động kiểm tra giao dịch qua SePay.
                             @endif
+=======
+                        <div id="payment-status" class="alert alert-info mb-3" role="status" aria-live="polite">
+                            <strong>Đang chờ thanh toán.</strong>
+                            Hệ thống tự động kiểm tra giao dịch qua SePay.
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                         </div>
 
                         <button
@@ -226,6 +240,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+<<<<<<< HEAD
             const statusUrl = @json(
                 route('hoadon.payment.status', $hoaDon->MaHD)
             );
@@ -240,6 +255,12 @@
             const countdown = document.getElementById('payment-countdown');
             const countdownLabel = document.getElementById('countdown-label');
             const expiredWarning = document.getElementById('expired-warning');
+=======
+            const statusUrl = @js(route('hoadon.payment.status', $hoaDon->MaHD));
+
+            const invoiceUrl = @js(route('hoadon.show', $hoaDon->MaHD));
+
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             const statusBox = document.getElementById('payment-status');
             const checkButton = document.getElementById('check-payment');
 
@@ -279,6 +300,7 @@
                     copyText('transfer-content', 'copy-content');
                 });
 
+<<<<<<< HEAD
             function updateCountdown() {
                 const remaining = Math.max(
                     0,
@@ -309,6 +331,8 @@
                 }
             }
 
+=======
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             async function checkPayment() {
                 if (checking || paymentCompleted) {
                     return;
@@ -350,13 +374,17 @@
                         statusBox.innerHTML =
                             '<strong>Thanh toán thành công!</strong> Đang chuyển về hóa đơn...';
 
+<<<<<<< HEAD
                         countdownLabel.textContent =
                             'Hệ thống đã ghi nhận thanh toán.';
 
+=======
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                         window.location.href = data.redirectUrl || invoiceUrl;
                         return;
                     }
 
+<<<<<<< HEAD
                     const daHetHan = Date.now() >= expiryTime;
 
                     if (daHetHan) {
@@ -368,6 +396,15 @@
                         statusBox.innerHTML =
                             '<strong>Đang chờ thanh toán.</strong> Chưa ghi nhận giao dịch phù hợp.';
                     }
+=======
+                    if (data.paymentStatus !== 'CHO_XU_LY') {
+                        window.location.href = invoiceUrl;
+                        return;
+                    }
+
+                    statusBox.className = 'alert alert-info mb-3';
+                    statusBox.textContent = 'Đang chờ thanh toán. Chưa ghi nhận giao dịch phù hợp.';
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                 } catch (error) {
                     statusBox.className = 'alert alert-danger mb-3';
                     statusBox.textContent =
@@ -378,20 +415,30 @@
                 }
             }
 
+<<<<<<< HEAD
             // Cập nhật đồng hồ mỗi giây.
             updateCountdown();
             setInterval(updateCountdown, 1000);
 
+=======
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             // Kiểm tra trạng thái ngay khi mở trang.
             checkPayment();
 
             // Tiếp tục kiểm tra giao dịch mỗi 5 giây.
+<<<<<<< HEAD
             setInterval(checkPayment, 2000);
+=======
+            setInterval(checkPayment, 5000);
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
 
             // Khi quay lại tab, kiểm tra lại ngay.
             document.addEventListener('visibilitychange', function () {
                 if (!document.hidden) {
+<<<<<<< HEAD
                     updateCountdown();
+=======
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
                     checkPayment();
                 }
             });
@@ -399,4 +446,8 @@
             checkButton.addEventListener('click', checkPayment);
         });
     </script>
+<<<<<<< HEAD
 @endsection
+=======
+@endsection
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)

@@ -50,9 +50,19 @@ class SePayPaymentProcessor
             return 'INVALID';
         }
 
+<<<<<<< HEAD
         $amount = $bankTransaction['amount_in'] ?? null;
 
         if (!is_numeric($amount) || (int) $amount <= 0) {
+=======
+        if (trim((string) ($bankTransaction['account_number'] ?? '')) !== trim((string) config('sepay.bank_account'))) {
+            return 'INVALID';
+        }
+
+        $amount = filter_var($bankTransaction['amount_in'] ?? null, FILTER_VALIDATE_INT);
+
+        if ($amount === false || $amount <= 0) {
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             return 'INVALID';
         }
 
@@ -67,6 +77,7 @@ class SePayPaymentProcessor
             return 'UNMATCHED';
         }
 
+<<<<<<< HEAD
         // Tìm những yêu cầu chuyển khoản còn hiệu lực.
         $pendingPayments = ThanhToan::query()
             ->where('PhuongThuc', 'CHUYEN_KHOAN')
@@ -87,6 +98,21 @@ class SePayPaymentProcessor
 
         // Không tự đoán hóa đơn khi có nhiều mã trùng.
         if ($matches->count() === 0) {
+=======
+        if (ThanhToan::query()->where('SePayTransactionId', $transactionId)->exists()) {
+            return 'DUPLICATE';
+        }
+
+        preg_match_all('/(?<![A-Z0-9])GARA[A-Z0-9]{12}(?![A-Z0-9])/', $content, $codes);
+        $matches = ThanhToan::query()
+            ->where('PhuongThuc', 'CHUYEN_KHOAN')
+            ->where('TrangThai', 'CHO_XU_LY')
+            ->whereIn('MaGiaoDich', array_unique($codes[0]))
+            ->limit(2)
+            ->get();
+
+        if ($matches->isEmpty()) {
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             return 'UNMATCHED';
         }
 
@@ -94,6 +120,7 @@ class SePayPaymentProcessor
             return 'INVALID';
         }
 
+<<<<<<< HEAD
         $matchedPaymentId = $matches->first()->MaTT;
 
         if (
@@ -114,11 +141,47 @@ class SePayPaymentProcessor
             } catch (\Throwable $exception) {
                 return 'INVALID';
             }
+=======
+        $matchedPayment = $matches->first();
+
+        if ($amount !== (int) $matchedPayment->SoTien) {
+            return 'AMOUNT_MISMATCH';
+        }
+
+        $date = $bankTransaction['transaction_date'] ?? null;
+
+        if (! is_string($date) || ! preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $date)) {
+            return 'INVALID';
+        }
+
+        try {
+            $transactionDate = Carbon::createFromFormat('Y-m-d H:i:s', $date, 'Asia/Ho_Chi_Minh');
+        } catch (\InvalidArgumentException) {
+            return 'INVALID';
+        }
+
+        if (! $transactionDate || $transactionDate->format('Y-m-d H:i:s') !== $date) {
+            return 'INVALID';
+        }
+
+        $reference = DB::table('HOADON as hd')
+            ->join('LICHHEN as lh', 'lh.MaLH', '=', 'hd.MaLH')
+            ->where('hd.MaHD', $matchedPayment->MaHD)
+            ->first(['hd.MaLH', 'lh.MaTK']);
+
+        if (! $reference) {
+            return 'STALE';
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
         }
 
         return DB::transaction(function () use (
             $transactionId,
+<<<<<<< HEAD
             $matchedPaymentId,
+=======
+            $matchedPayment,
+            $reference,
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             $amount,
             $bankTransaction,
             $transactionDate
@@ -132,6 +195,7 @@ class SePayPaymentProcessor
                 return 'DUPLICATE';
             }
 
+<<<<<<< HEAD
             // Khóa yêu cầu thanh toán để tránh xử lý đồng thời.
             $payment = ThanhToan::query()
                 ->where('MaTT', $matchedPaymentId)
@@ -171,6 +235,31 @@ class SePayPaymentProcessor
                 || $lichHen->TrangThai !== LichHen::CHO_THANH_TOAN
             ) {
                 return 'STALE';
+=======
+            // Khóa theo cùng thứ tự với xác nhận tiền mặt.
+            $taiKhoan = TaiKhoan::query()->lockForUpdate()->find($reference->MaTK);
+            $lichHen = LichHen::query()->where('MaTK', $reference->MaTK)
+                ->lockForUpdate()->find($reference->MaLH);
+            $hoaDon = HoaDon::query()->where('MaLH', $reference->MaLH)
+                ->lockForUpdate()->find($matchedPayment->MaHD);
+            $payment = ThanhToan::query()->where('MaHD', $matchedPayment->MaHD)
+                ->lockForUpdate()->find($matchedPayment->MaTT);
+
+            if (! $taiKhoan || ! $lichHen || ! $hoaDon || ! $payment
+                || $lichHen->TrangThai !== LichHen::CHO_THANH_TOAN
+                || $hoaDon->TrangThai !== 'CHUA_THANH_TOAN'
+                || $hoaDon->DaXuLyDiem
+                || $amount !== (int) $hoaDon->TongTien
+                || $payment->PhuongThuc !== 'CHUYEN_KHOAN'
+                || $payment->TrangThai !== 'CHO_XU_LY'
+                || $payment->MaGiaoDich !== $matchedPayment->MaGiaoDich
+                || $amount !== (int) $payment->SoTien) {
+                return 'STALE';
+            }
+
+            if ($transactionDate->lt(Carbon::parse($payment->NgayTao->format('Y-m-d H:i:s'), 'Asia/Ho_Chi_Minh'))) {
+                return 'INVALID';
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             }
 
             // Chỉ thanh toán khi xe đã hoàn thành sửa chữa.
@@ -198,6 +287,7 @@ class SePayPaymentProcessor
                 return 'STALE';
             }
 
+<<<<<<< HEAD
             $taiKhoan = TaiKhoan::query()
                 ->where('MaTK', $lichHen->MaTK)
                 ->lockForUpdate()
@@ -207,6 +297,8 @@ class SePayPaymentProcessor
                 return 'STALE';
             }
 
+=======
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
             // Giữ nguyên logic sử dụng điểm của dự án Gara.
             $diemGiuDonKhac = (int) DB::table('PHIEUKIEMTRA as kt')
                 ->join('LICHHEN as lh', 'lh.MaLH', '=', 'kt.MaLH')

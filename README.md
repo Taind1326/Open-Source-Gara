@@ -26,7 +26,7 @@
 
    Trên PowerShell dùng `Copy-Item .env.example .env`.
 
-3. Tạo một database trống trên MySQL.
+3. Cấu hình một database MySQL trống.
 
    ```sql
    CREATE DATABASE quanly_garage
@@ -36,15 +36,16 @@
    Sửa `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` và `DB_PASSWORD` trong `.env` theo máy. Sau đó tạo bảng, nạp dữ liệu demo và chạy web.
 
    ```bash
-   php artisan migrate
-   php artisan db:seed
+   php artisan migrate --seed
    php artisan storage:link
    php artisan serve
    ```
 
+   Có thể để Laravel tạo database từ tên trong `.env` khi ứng dụng hỏi trong lúc chạy `migrate --seed`, nếu tài khoản MySQL có quyền tạo database.
+
 4. Mở [http://localhost:8000](http://localhost:8000). Nếu đang chỉnh tài nguyên Vite trong `resources/`, chạy `npm ci` và `npm run build` với phiên bản Node.js được phiên bản Vite đã khóa hỗ trợ.
 
-Seeder chạy ở `local` hoặc `testing` và nạp dữ liệu vào các bảng Garage trống. Ngày demo được tính từ ngày chạy Seeder theo giờ Việt Nam. Tài khoản đăng nhập nằm trong `TAIKHOAN`. Test có thể tạo tài khoản riêng bằng `TaiKhoan::factory()`. Bảng `users` của Laravel đi kèm migration mặc định.
+Seeder chạy ở `local` hoặc `testing` và nạp dữ liệu vào các bảng Garage trống. Ngày demo được tính từ ngày chạy Seeder theo giờ Việt Nam. Khung giờ của các lịch mẫu được sắp xếp lại để mỗi khung tối đa ba xe và mỗi kỹ thuật viên có tối đa một lịch đang phụ trách trong cùng ngày và giờ. Tài khoản đăng nhập nằm trong `TAIKHOAN`. Test có thể tạo tài khoản riêng bằng `TaiKhoan::factory()`. Bảng `users` của Laravel đi kèm migration mặc định.
 
 ## Tài khoản demo
 
@@ -56,7 +57,35 @@ Seeder chạy ở `local` hoặc `testing` và nạp dữ liệu vào các bản
 
 Lịch số 12 dùng để thử đổi 50 điểm lấy ưu đãi 5% trên dịch vụ đủ điều kiện. Lịch số 20 dùng hóa đơn số 23 làm nguồn bảo hành. Hóa đơn số 107 có yêu cầu tiền mặt chờ quản trị viên xác nhận. Khách hàng demo xem các lịch thuộc tài khoản của mình. Quản trị viên xem được hóa đơn số 107 trong khu vực quản trị.
 
-Để trình diễn các chức năng mô phỏng trên máy local, có thể đặt `PAYMENT_DEMO=true` để mô phỏng chuyển khoản và `PASSWORD_RESET_DEMO=true` để bật quy trình OTP demo. Cả hai tùy chọn mặc định tắt.
+Có thể đặt `PASSWORD_RESET_DEMO=true` để bật quy trình OTP demo trên máy local. Chuyển khoản qua SePay dùng giao dịch ngân hàng thật.
+
+## Ảnh dịch vụ trên Cloudinary
+
+Để bật Cloudinary, thêm vào `.env` và chạy `php artisan config:clear`:
+
+```dotenv
+CLOUDINARY_ENABLED=true
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+Điền thông tin từ Cloudinary Console. Khi thêm hoặc đổi ảnh trong quản trị dịch vụ, ứng dụng lưu URL Cloudinary vào cột `HinhAnh`. Ảnh lưu trong `storage` trước đây vẫn dùng đường dẫn cũ. Giữ thông tin Cloudinary thật trong `.env` của máy.
+
+## Chuyển khoản qua SePay
+
+Cấu hình `SEPAY_API_TOKEN`, `SEPAY_BANK_ACCOUNT_ID`, `SEPAY_BANK_ACCOUNT`, `SEPAY_BANK_CODE`, `SEPAY_BANK_BIN` và `SEPAY_BANK_HOLDER` trong `.env`. ID tài khoản SePay và số tài khoản nhận tiền trên QR phải thuộc cùng tài khoản ngân hàng. Giữ token thật trong `.env` của máy.
+
+Khởi tạo đồng bộ trước khi hiển thị QR cho khách. Chạy scheduler ở terminal riêng trong lúc chạy ứng dụng.
+
+```bash
+php artisan migrate
+php artisan config:clear
+php artisan sepay:sync --initialize
+php artisan schedule:work
+```
+
+Với database đã nhập SQL cũ, làm theo mục bên dưới và chạy migration `2026_12_09_145405_add_sepay_tracking_to_thanh_toan.php` theo đường dẫn. Sau khi bật SePay, giữ scheduler hoạt động để tự đối soát. Có thể chạy `php artisan sepay:sync` để đối soát thủ công. Trang QR đọc trạng thái từ database.
 
 ## Khu vực chính
 

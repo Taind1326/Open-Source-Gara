@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\HoaDon;
+use App\Services\SePayService;
 use Illuminate\Http\Request;
 
 class KhachHoaDonController extends Controller
@@ -44,7 +45,12 @@ class KhachHoaDonController extends Controller
             ->where('TrangThai', 'THANH_CONG')
             ->first();
 
+        $choPhepChuyenKhoan = $hoaDon->TrangThai !== 'DA_THANH_TOAN'
+            && (int) $hoaDon->TongTien > 0
+            && app(SePayService::class)->readyForPayments();
+
         return view('public.hoadon.show', compact(
+            'choPhepChuyenKhoan',
             'hoaDon',
             'chiTiets',
             'thanhToan'

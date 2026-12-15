@@ -6,11 +6,14 @@
     @php
         $daThanhToan = $hoaDon->TrangThai === 'DA_THANH_TOAN';
 
+<<<<<<< HEAD
         $choPhepChuyenKhoan = !empty(config('sepay.api_token'))
             && !empty(config('sepay.bank_account_id'))
             && !empty(config('sepay.bank_account'))
             && !empty(config('sepay.bank_bin'));
 
+=======
+>>>>>>> ba2bf30 (fix(sepay): validate transfer readiness and reconciliation)
         $tenUuDai = match ($hoaDon->LoaiUuDai) {
             'DOI_DIEM' => 'Đổi 50 điểm — giảm 5% dịch vụ',
             'BAO_HANH' => 'Bảo hành — giảm 30% dịch vụ đủ điều kiện',
