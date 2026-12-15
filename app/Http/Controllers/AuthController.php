@@ -62,7 +62,7 @@ class AuthController extends Controller
             ]);
         }
 
-        Auth::login($taiKhoan);
+        Auth::login($taiKhoan, $request->boolean('remember'));
 
         $request->session()->regenerate();
         $request->session()->forget('url.intended');

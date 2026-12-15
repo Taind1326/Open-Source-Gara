@@ -40,15 +40,15 @@
                         </div>
                         @error('MatKhau')<p id="loginPasswordError" class="garage-auth-error">{{ $message }}</p>@enderror
                     </div>
-                    @if(app()->environment(['local', 'testing']) && config('password_demo.enabled'))
-                        <div class="text-end mb-3">
-                            <a href="{{ route('password.demo') }}"
-                               class="garage-auth-forgot"
-                               style="color: #b94305; font-weight: 650; display: inline-block; padding: 8px 0;">
-                                Quên mật khẩu?
-                            </a>
+                    <div class="garage-auth-options">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="loginRemember" name="remember" value="1" @checked(old('remember') === '1')>
+                            <label class="form-check-label" for="loginRemember">Ghi nhớ đăng nhập</label>
                         </div>
-                    @endif
+                        @if(app()->environment(['local', 'testing']) && config('password_demo.enabled'))
+                            <a href="{{ route('password.demo') }}" class="garage-auth-forgot">Quên mật khẩu?</a>
+                        @endif
+                    </div>
                     <button class="btn btn-primary garage-auth-submit" type="submit">Đăng nhập <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
                 </form>
                 <div class="garage-auth-register">Bạn chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký ngay</a></div>

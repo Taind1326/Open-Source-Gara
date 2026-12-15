@@ -20,8 +20,6 @@ class TaiKhoan extends Authenticatable
 
     protected $authPasswordName = 'MatKhau';
 
-    protected $rememberTokenName = '';
-
     protected $fillable = [
         'HoTen',
         'Email',
@@ -33,7 +31,17 @@ class TaiKhoan extends Authenticatable
 
     protected $hidden = [
         'MatKhau',
+        'remember_token',
     ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $taiKhoan): void {
+            if ($taiKhoan->isDirty(['MatKhau', 'TrangThai'])) {
+                $taiKhoan->setRememberToken(null);
+            }
+        });
+    }
 
     protected function casts(): array
     {

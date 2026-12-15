@@ -48,6 +48,18 @@
 .garage-auth-toggle { position: absolute; top: 4px; right: 5px; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted, #4b6077); font-size: 1.2rem; }
 .garage-auth-toggle:hover { background: var(--ui-raised, #fff0e5); }
 .garage-auth-error { color: var(--ui-accent, #b02a37); font-size: .875rem; margin: 7px 0 0; }
+.garage-auth-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 20px;
+}
+.garage-auth-options .form-check-input,
+.garage-auth-options .form-check-label { cursor: pointer; }
+.garage-auth-options .form-check-input:checked { background-color: var(--auth-orange); border-color: var(--auth-orange); }
+.garage-auth-forgot { color: var(--ui-accent, #b94305); font-weight: 650; }
 .garage-auth-submit { width: 100%; min-height: 52px; border-radius: 10px; font-weight: 700; --bs-btn-bg: var(--auth-orange); --bs-btn-border-color: var(--auth-orange); --bs-btn-hover-bg: #c74705; --bs-btn-hover-border-color: #c74705; }
 .garage-auth-register { padding-top: 25px; margin-top: 28px; border-top: 1px solid var(--ui-border, #e5eaf1); text-align: center; color: var(--ui-muted, #4b6077); }
 .garage-auth-register a { color: var(--ui-accent, #b94305); font-weight: 700; display: inline-block; padding-block: 8px; }

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\TaiKhoan;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\GarageTestCase;
@@ -19,12 +20,54 @@ class GarageAuthenticationTest extends GarageTestCase
         $account = $this->demoAccount($id);
 
         $this->post(route('login.store'), ['Email' => $account->Email, 'MatKhau' => $password])
-            ->assertRedirectToRoute($destination);
+            ->assertRedirectToRoute($destination)
+            ->assertCookieMissing(Auth::guard()->getRecallerName());
         $this->assertAuthenticatedAs($account);
 
         $this->post(route('logout'))->assertRedirectToRoute('public.home');
         $this->assertGuest();
         $this->get(route('public.taikhoan.edit'))->assertRedirectToRoute('login');
+    }
+
+    public function test_remember_me_restores_login_without_a_session_until_logout(): void
+    {
+        $this->seed();
+        $account = $this->demoAccount(3);
+        $cookieName = Auth::guard()->getRecallerName();
+        $response = $this->post(route('login.store'), [
+            'Email' => $account->Email,
+            'MatKhau' => 'User@123',
+            'remember' => '1',
+        ])->assertRedirectToRoute('public.home')->assertCookieNotExpired($cookieName);
+
+        $token = $account->fresh()->getRememberToken();
+        $this->assertNotEmpty($token);
+        $this->flushSession();
+        Auth::forgetGuards();
+
+        $this->withCookie($cookieName, $response->getCookie($cookieName)->getValue())
+            ->get(route('public.taikhoan.edit'))->assertOk();
+        $this->assertAuthenticatedAs($account);
+        $this->assertTrue(Auth::guard()->viaRemember());
+
+        $this->post(route('logout'))
+            ->assertRedirectToRoute('public.home')
+            ->assertCookieExpired($cookieName);
+        $this->assertNotSame($token, $account->fresh()->getRememberToken());
+    }
+
+    #[TestWith(['MatKhau'])]
+    #[TestWith(['TrangThai'])]
+    public function test_changing_password_or_locking_account_revokes_remember_token(string $field): void
+    {
+        $this->seed();
+        $account = $this->demoAccount(3);
+        $account->setRememberToken('existing-remember-token');
+        $account->save();
+
+        $account->update([$field => $field === 'MatKhau' ? Hash::make('Changed!123') : 'KHOA']);
+
+        $this->assertNull($account->fresh()->getRememberToken());
     }
 
     #[TestWith([2])]
