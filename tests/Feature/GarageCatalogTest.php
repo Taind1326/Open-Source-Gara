@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\DichVu;
 use App\Models\LoaiDichVu;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\GarageTestCase;
 
@@ -56,6 +57,42 @@ class GarageCatalogTest extends GarageTestCase
         $this->assertModelMissing($service);
         $this->delete(route('loaidichvu.destroy', $category))->assertSessionHas('success');
         $this->assertModelMissing($category);
+    }
+
+    public function test_service_uses_cloudinary_url_and_keeps_it_when_a_replacement_upload_fails(): void
+    {
+        $this->seed();
+        $this->actingAs($this->demoAccount(1));
+        config(['services.cloudinary' => [
+            'enabled' => true,
+            'cloud_name' => 'garage-test',
+            'api_key' => 'test-key',
+            'api_secret' => 'test-secret',
+        ]]);
+        $url = 'https://res.cloudinary.com/garage-test/image/upload/v1/garage-service.png';
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.cloudinary.com/v1_1/garage-test/image/upload' => Http::sequence()
+                ->push(['secure_url' => $url])
+                ->push(['error' => ['message' => 'Unauthorized']], 401),
+        ]);
+        $attributes = ['MaLoaiDV' => 1, 'TenDV' => 'Dịch vụ với ảnh Cloudinary', 'Gia' => 150000, 'HoatDong' => true];
+
+        $this->post(route('dichvu.store'), [
+            ...$attributes,
+            'HinhAnh' => UploadedFile::fake()->image('first.png'),
+        ])->assertRedirectToRoute('dichvu.index')->assertSessionHasNoErrors();
+
+        $service = DichVu::query()->where('TenDV', $attributes['TenDV'])->sole();
+        $this->assertSame($url, $service->HinhAnh);
+        $this->get(route('public.dichvu.show', $service))->assertOk()->assertSee($url);
+
+        $this->patch(route('dichvu.update', $service), [
+            ...$attributes,
+            'HinhAnh' => UploadedFile::fake()->image('replacement.png'),
+        ])->assertSessionHasErrors('HinhAnh');
+        $this->assertSame($url, $service->fresh()->HinhAnh);
+        Http::assertSentCount(2);
     }
 
     public function test_catalog_validation_preserves_form_input_and_rejects_bad_data(): void

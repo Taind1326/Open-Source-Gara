@@ -219,7 +219,7 @@
                                 >
                                     @if($dichVu->HinhAnh)
                                         <img
-                                            src="{{ asset('storage/' . $dichVu->HinhAnh) }}"
+                                            src="{{ $dichVu->imageUrl() }}"
                                             alt="{{ $dichVu->TenDV }}"
                                             loading="lazy"
                                             width="600"

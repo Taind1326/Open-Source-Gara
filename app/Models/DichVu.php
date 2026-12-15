@@ -32,6 +32,17 @@ class DichVu extends Model
         ];
     }
 
+    public function imageUrl(): ?string
+    {
+        $image = $this->HinhAnh;
+
+        if (blank($image)) {
+            return null;
+        }
+
+        return str_starts_with($image, 'https://') ? $image : asset('storage/'.$image);
+    }
+
     public function loaiDichVu(): BelongsTo
     {
         return $this->belongsTo(

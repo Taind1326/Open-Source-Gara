@@ -4,16 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\DichVu;
 use App\Models\LoaiDichVu;
+use App\Services\DichVuImageStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class DichVuController extends Controller
 {
+    public function __construct(private readonly DichVuImageStorage $images) {}
+
     public function index(Request $request)
     {
         $data = $request->validate([
@@ -79,13 +80,13 @@ class DichVuController extends Controller
         $newImage = null;
 
         try {
-            $newImage = $this->storeImage($request);
-            $data['HinhAnh'] = $newImage;
+            $newImage = $this->images->store($request->file('HinhAnh'));
+            $data['HinhAnh'] = $newImage['path'];
 
             DichVu::create($data);
         } catch (Throwable $exception) {
             if ($newImage) {
-                Storage::disk('public')->delete($newImage);
+                $this->images->discard($newImage);
             }
 
             throw $exception;
@@ -113,15 +114,15 @@ class DichVuController extends Controller
 
         try {
             if ($request->hasFile('HinhAnh')) {
-                $newImage = $this->storeImage($request);
-                $data['HinhAnh'] = $newImage;
+                $newImage = $this->images->store($request->file('HinhAnh'));
+                $data['HinhAnh'] = $newImage['path'];
             }
 
             // Không chọn ảnh mới thì giữ nguyên đường dẫn ảnh hiện tại.
             $dichvu->update($data);
         } catch (Throwable $exception) {
             if ($newImage) {
-                Storage::disk('public')->delete($newImage);
+                $this->images->discard($newImage);
             }
 
             throw $exception;
@@ -266,19 +267,5 @@ class DichVuController extends Controller
         $data['HoatDong'] = (bool) $data['HoatDong'];
 
         return $data;
-    }
-
-    private function storeImage(Request $request): string
-    {
-        $path = $request->file('HinhAnh')
-            ->store('dich-vu', 'public');
-
-        if ($path === false) {
-            throw ValidationException::withMessages([
-                'HinhAnh' => 'Không lưu được ảnh. Vui lòng thử lại.',
-            ]);
-        }
-
-        return $path;
     }
 }

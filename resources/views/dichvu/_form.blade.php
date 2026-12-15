@@ -182,7 +182,7 @@
                 </p>
 
                 <img
-                    src="{{ asset('storage/' . $dichvu->HinhAnh) }}"
+                    src="{{ $dichvu->imageUrl() }}"
                     alt="Ảnh hiện tại của {{ $dichvu->TenDV }}"
                     class="rounded-3 border"
                     width="280"

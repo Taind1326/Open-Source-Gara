@@ -69,7 +69,7 @@
                         <div class="ratio ratio-4x3">
                             @if($dichVu->HinhAnh)
                                 <img
-                                    src="{{ asset('storage/' . $dichVu->HinhAnh) }}"
+                                    src="{{ $dichVu->imageUrl() }}"
                                     alt="{{ $dichVu->TenDV }}"
                                     class="w-100 h-100 object-fit-cover"
                                 >
@@ -269,7 +269,7 @@
                                 >
                                     @if($item->HinhAnh)
                                         <img
-                                            src="{{ asset('storage/' . $item->HinhAnh) }}"
+                                            src="{{ $item->imageUrl() }}"
                                             alt="{{ $item->TenDV }}"
                                             loading="lazy"
                                         >

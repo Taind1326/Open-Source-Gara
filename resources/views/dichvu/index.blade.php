@@ -135,7 +135,7 @@
                                     <div class="d-flex align-items-center gap-3">
                                         @if($item->HinhAnh)
                                             <img
-                                                src="{{ asset('storage/' . $item->HinhAnh) }}"
+                                                src="{{ $item->imageUrl() }}"
                                                 alt="{{ $item->TenDV }}"
                                                 class="rounded-3 flex-shrink-0"
                                                 width="72"
