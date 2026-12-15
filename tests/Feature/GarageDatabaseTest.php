@@ -16,9 +16,9 @@ class GarageDatabaseTest extends GarageTestCase
     {
         $this->seed();
         $counts = [
-            'TAIKHOAN' => 21, 'XE' => 39, 'LOAIDICHVU' => 5, 'DICHVU' => 20,
-            'PHUTUNG' => 12, 'LICHHEN' => 45, 'CHITIETLICHHEN' => 104, 'PHANCONG' => 39,
-            'PHIEUKIEMTRA' => 33, 'PHIEUSUACHUA' => 21, 'HOADON' => 12, 'CTHOADON' => 26, 'THANHTOAN' => 9,
+            'TAIKHOAN' => 21, 'XE' => 39, 'LOAIDICHVU' => 5, 'DICHVU' => 24,
+            'PHUTUNG' => 12, 'LICHHEN' => 49, 'CHITIETLICHHEN' => 108, 'PHANCONG' => 43,
+            'PHIEUKIEMTRA' => 37, 'PHIEUSUACHUA' => 25, 'HOADON' => 16, 'CTHOADON' => 30, 'THANHTOAN' => 11,
         ];
         foreach ($counts as $table => $count) {
             $this->assertDatabaseCount($table, $count);
@@ -119,10 +119,10 @@ class GarageDatabaseTest extends GarageTestCase
 
         $this->get(route('admin.dashboard'))->assertOk()
             ->assertViewHas('tongTaiKhoan', 21)
-            ->assertViewHas('tongDichVu', 20)
+            ->assertViewHas('tongDichVu', 24)
             ->assertSee('Tổng tài khoản')
             ->assertSee('Tổng dịch vụ')
-            ->assertViewHas('soYeuCauTienMat', 1)
+            ->assertViewHas('soYeuCauTienMat', 2)
             ->assertViewHas('doanhThuThang', 2260000);
         $this->get(route('thongke.admin.index'))->assertOk()
             ->assertViewHas('soHoaDonThanhToan', 8)
