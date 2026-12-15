@@ -59,7 +59,10 @@ class GarageWorkflowTest extends GarageTestCase
         $this->travelTo(CarbonImmutable::parse('2026-12-04 08:30:00', 'Asia/Ho_Chi_Minh'));
         $this->seed();
         $this->actingAs($this->demoAccount(1))
-            ->post(route('admin.lichhen.assign', 1), ['MaKTV' => 4])->assertSessionHas('success');
+            ->post(route('admin.lichhen.assign', 1), ['MaKTV' => 2])->assertSessionHasErrors('MaKTV');
+        $this->assertDatabaseMissing('PHANCONG', ['MaLH' => 1]);
+
+        $this->post(route('admin.lichhen.assign', 1), ['MaKTV' => 4])->assertSessionHas('success');
         $this->assertDatabaseHas('PHANCONG', ['MaLH' => 1, 'MaKTV' => 4, 'MaAdmin' => 1]);
         $this->assertDatabaseHas('LICHHEN', ['MaLH' => 1, 'TrangThai' => 'CHO_NHAN_XE']);
 

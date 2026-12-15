@@ -36,6 +36,31 @@ class GarageDatabaseTest extends GarageTestCase
         $this->assertSame('Dữ liệu đang sử dụng', $account->fresh()->HoTen);
     }
 
+    public function test_demo_seed_respects_capacity_and_technician_schedules(): void
+    {
+        $this->seed();
+
+        $overbookedSlots = DB::table('LICHHEN')
+            ->select('NgayHen', 'KhungGioHen')
+            ->where('TrangThai', '<>', 'DA_HUY')
+            ->groupBy('NgayHen', 'KhungGioHen')
+            ->havingRaw('COUNT(*) > ?', [config('booking.capacity_per_slot')])
+            ->exists();
+
+        $doubleBookedTechnicians = DB::table('PHANCONG as pc')
+            ->join('LICHHEN as lh', 'lh.MaLH', '=', 'pc.MaLH')
+            ->select('pc.MaKTV', 'lh.NgayHen', 'lh.KhungGioHen')
+            ->whereIn('lh.TrangThai', [
+                'CHO_NHAN_XE', 'DANG_KIEM_TRA', 'CHO_XAC_NHAN', 'CHO_SUA_CHUA', 'DANG_SUA_CHUA',
+            ])
+            ->groupBy('pc.MaKTV', 'lh.NgayHen', 'lh.KhungGioHen')
+            ->havingRaw('COUNT(*) > 1')
+            ->exists();
+
+        $this->assertFalse($overbookedSlots, 'Dữ liệu demo vượt số xe mỗi khung giờ.');
+        $this->assertFalse($doubleBookedTechnicians, 'Dữ liệu demo có kỹ thuật viên bị phân công trùng giờ.');
+    }
+
     public function test_legacy_password_migration_preserves_existing_hashes_and_converts_plaintext(): void
     {
         $this->seed();
