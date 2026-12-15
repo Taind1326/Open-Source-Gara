@@ -78,6 +78,26 @@
             @endforeach
         </div>
 
+        <div class="row g-3 mb-4">
+            @foreach([
+                ['label' => 'Tổng tài khoản', 'value' => $tongTaiKhoan, 'icon' => 'bi-people', 'color' => 'dashboard-icon-blue'],
+                ['label' => 'Tổng dịch vụ', 'value' => $tongDichVu, 'icon' => 'bi-wrench-adjustable', 'color' => 'dashboard-icon-purple'],
+            ] as $stat)
+                <div class="col-6">
+                    <div class="card dashboard-stat">
+                        <span class="dashboard-icon {{ $stat['color'] }}">
+                            <i class="bi {{ $stat['icon'] }}" aria-hidden="true"></i>
+                        </span>
+
+                        <div>
+                            <div class="dashboard-stat-label">{{ $stat['label'] }}</div>
+                            <div class="dashboard-stat-number">{{ number_format($stat['value'], 0, ',', '.') }}</div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
         <div class="row g-4 mb-4">
             <div class="col-xl-7">
                 <section class="card h-100">

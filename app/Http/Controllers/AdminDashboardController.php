@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\DichVu;
+use App\Models\TaiKhoan;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -111,6 +113,9 @@ class AdminDashboardController extends Controller
 
         $doanhThuThang = array_sum($chartValues);
 
+        $tongTaiKhoan = TaiKhoan::query()->count();
+        $tongDichVu = DichVu::query()->count();
+
         return view('admin.dashboard', compact(
             'now',
             'summary',
@@ -118,6 +123,8 @@ class AdminDashboardController extends Controller
             'soYeuCauTienMat',
             'thanhToanTienMat',
             'soTinNhan',
+            'tongTaiKhoan',
+            'tongDichVu',
             'chartLabels',
             'chartValues',
             'doanhThuThang'

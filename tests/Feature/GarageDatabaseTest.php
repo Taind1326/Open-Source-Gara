@@ -101,7 +101,8 @@ class GarageDatabaseTest extends GarageTestCase
     {
         $admin = TaiKhoan::factory()->create(['VaiTro' => 'ADMIN']);
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
-            ->assertViewHas('soTinNhan', 0)->assertViewHas('doanhThuThang', 0);
+            ->assertViewHas('soTinNhan', 0)->assertViewHas('doanhThuThang', 0)
+            ->assertViewHas('tongTaiKhoan', 1)->assertViewHas('tongDichVu', 0);
         $this->get(route('thongke.admin.index'))->assertOk();
 
         ContactMessage::query()->create([
@@ -117,6 +118,10 @@ class GarageDatabaseTest extends GarageTestCase
         $this->actingAs($this->demoAccount(1));
 
         $this->get(route('admin.dashboard'))->assertOk()
+            ->assertViewHas('tongTaiKhoan', 21)
+            ->assertViewHas('tongDichVu', 20)
+            ->assertSee('Tổng tài khoản')
+            ->assertSee('Tổng dịch vụ')
             ->assertViewHas('soYeuCauTienMat', 1)
             ->assertViewHas('doanhThuThang', 2260000);
         $this->get(route('thongke.admin.index'))->assertOk()
